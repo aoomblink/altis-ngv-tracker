@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#1e293b" stroke-width="12"/>
+  <path d="M124 300 A140 140 0 0 1 388 300" fill="none" stroke="#1e293b" stroke-width="28" stroke-linecap="round"/>
+  <path d="M124 300 A140 140 0 0 1 334 185" fill="none" stroke="#10b981" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="256" cy="288" r="22" fill="#38bdf8"/>
+  <line x1="256" y1="288" x2="328" y2="206" stroke="#38bdf8" stroke-width="16" stroke-linecap="round"/>
+  <!-- Altis 5-LED NGV bar: 1 red + 4 yellow/amber dots -->
+  <rect x="92" y="348" width="328" height="76" rx="38" fill="#1e293b"/>
+  <circle cx="144" cy="386" r="18" fill="#ef4444"/>
+  <circle cx="200" cy="386" r="18" fill="#facc15"/>
+  <circle cx="256" cy="386" r="18" fill="#facc15"/>
+  <circle cx="312" cy="386" r="18" fill="#facc15"/>
+  <circle cx="368" cy="386" r="18" fill="#facc15"/>
+</svg>
