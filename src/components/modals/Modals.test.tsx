@@ -153,6 +153,37 @@ describe('NgvRefuelModal', () => {
     );
   });
 
+  it('auto-computes ngvKg when user enters totalCost (e.g. 203.46 THB at 21.05 THB/kg -> 9.666 kg)', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+
+    render(
+      <NgvRefuelModal
+        open
+        latestOdometerKm={329660}
+        currentFuelMode="ngv"
+        settings={DEFAULT_SETTINGS}
+        onClose={vi.fn()}
+        onSave={onSave}
+      />
+    );
+
+    await user.type(screen.getByLabelText(/เลขไมล์/), '329672');
+    await user.type(screen.getByLabelText(/ราคารวม/), '203.46');
+
+    expect(screen.getByLabelText(/จำนวนแก๊สที่เติม/)).toHaveValue('9.666');
+
+    await user.click(screen.getByRole('button', { name: /บันทึกการเติมแก๊ส/ }));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        odometerKm: 329672,
+        ngvKg: 9.666,
+        pricePerKg: 21.05,
+        totalCost: 203.46,
+      })
+    );
+  });
+
   it('hides gasolineKmBeforeFill when currentFuelMode is gasoline and supports edit mode', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();

@@ -30,6 +30,10 @@ function formatRounded2(value: number): string {
   return String(Number(value.toFixed(2)));
 }
 
+function formatRounded3(value: number): string {
+  return String(Number(value.toFixed(3)));
+}
+
 export function NgvRefuelModal({
   open,
   latestOdometerKm,
@@ -109,13 +113,28 @@ export function NgvRefuelModal({
     }
   };
 
+  const handleTotalCostChange = (nextTotalText: string) => {
+    setTotalCostText(nextTotalText);
+    if (error) setError(null);
+    const total = parseNumber(nextTotalText);
+    const price = parseNumber(pricePerKgText);
+    if (total !== null && total > 0 && price !== null && price > 0) {
+      setNgvKgText(formatRounded3(total / price));
+    }
+  };
+
   const handlePriceChange = (nextPriceText: string) => {
     setPricePerKgText(nextPriceText);
     if (error) setError(null);
     const kg = parseNumber(ngvKgText);
+    const total = parseNumber(totalCostText);
     const price = parseNumber(nextPriceText);
-    if (kg !== null && kg > 0 && price !== null && price > 0) {
-      setTotalCostText(formatRounded2(kg * price));
+    if (price !== null && price > 0) {
+      if (kg !== null && kg > 0) {
+        setTotalCostText(formatRounded2(kg * price));
+      } else if (total !== null && total > 0) {
+        setNgvKgText(formatRounded3(total / price));
+      }
     }
   };
 
@@ -304,11 +323,8 @@ export function NgvRefuelModal({
               inputMode="decimal"
               autoComplete="off"
               value={totalCostText}
-              onChange={(e) => {
-                setTotalCostText(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="คำนวณอัตโนมัติ (แก้ไขได้)"
+              onChange={(e) => handleTotalCostChange(e.target.value)}
+              placeholder="กรอกยอดเงินเพื่อคำนวณ กก. อัตโนมัติได้"
               className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 tabular-nums text-base font-semibold text-amber-300 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
             />
           </div>
