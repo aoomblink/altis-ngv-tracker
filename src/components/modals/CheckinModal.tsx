@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertTriangle, Gauge, X } from 'lucide-react';
-import { GASOLINE_LEVEL_STEPS, NGV_STATUS_LABELS } from '../../constants';
+import { NGV_STATUS_LABELS } from '../../constants';
 import type { CheckinEntry, FuelMode, NgvStatus } from '../../types';
 import { NgvLedBar } from '../dashboard/NgvLedBar';
+import { GasolineGaugePicker } from './GasolineGaugePicker';
 
 export interface CheckinModalProps {
   open: boolean;
@@ -249,45 +250,12 @@ export function CheckinModal({
             )}
           </div>
 
-          {/* 9-step Gasoline Needle Chips */}
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-200">
-                ระดับเข็มน้ำมัน (ไม่บังคับ)
-              </span>
-              {gasolineLevel !== undefined && (
-                <button
-                  type="button"
-                  onClick={() => setGasolineLevel(undefined)}
-                  className="text-xs text-slate-400 underline hover:text-slate-200"
-                >
-                  ล้างค่า
-                </button>
-              )}
-            </div>
-            <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-9">
-              {GASOLINE_LEVEL_STEPS.map((step) => {
-                const selected = gasolineLevel === step.value;
-                return (
-                  <button
-                    key={step.label}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() =>
-                      setGasolineLevel(selected ? undefined : step.value)
-                    }
-                    className={`min-h-[40px] rounded-lg border px-1.5 py-1.5 tabular-nums text-xs font-semibold transition ${
-                      selected
-                        ? 'border-sky-400 bg-sky-500/25 text-sky-100'
-                        : 'border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-600'
-                    }`}
-                  >
-                    {step.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {/* Visual Altis 2009 Gasoline Needle Gauge */}
+          <GasolineGaugePicker
+            label="ระดับเข็มน้ำมัน (ไม่บังคับ)"
+            value={gasolineLevel}
+            onChange={setGasolineLevel}
+          />
 
           {/* Note */}
           <div>
