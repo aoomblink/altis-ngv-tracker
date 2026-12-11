@@ -135,6 +135,69 @@ describe('computeDashboardMetrics', () => {
     expect(m3.odoEstNgvKm).toBeCloseTo(9.5 * eff - 20, 5);
   });
 
+  it('treats a small full-cutoff top-up (e.g. 106 THB / 5.036 kg) as a full tank, not a 5 kg tank', () => {
+    const entries: LogEntry[] = [
+      {
+        id: 'c1',
+        type: 'checkin',
+        timestamp: '2026-12-08T08:00:00Z',
+        odometerKm: 329685,
+        ngvStatus: '3',
+        fuelMode: 'ngv',
+      },
+      {
+        id: 'r1',
+        type: 'refuel_ngv',
+        timestamp: '2026-12-11T08:00:00Z',
+        odometerKm: 329739,
+        ngvKg: 5.036,
+        pricePerKg: 21.05,
+        totalCost: 106,
+        isFullFill: true,
+        ngvStatusAfter: '4',
+      },
+      {
+        id: 'c2',
+        type: 'checkin',
+        timestamp: '2026-12-11T08:10:00Z',
+        odometerKm: 329740,
+        ngvStatus: '4',
+        fuelMode: 'ngv',
+      },
+    ];
+
+    const m = computeDashboardMetrics(entries, DEFAULT_SETTINGS);
+    expect(m.typicalFillKg).toBe(10.5);
+    // Full tank (10.5 kg * 12 km/kg = 126 km) minus 1 km driven = 125 km
+    expect(m.remainingNgvKm).toBeCloseTo(125, 1);
+    expect(m.dotCalibration['4'].estimatedKm).toBeCloseTo(100.8, 1);
+  });
+
+  it('decrements LED-based remaining NGV km when odometer increases while the LED dot stays the same', () => {
+    const entries: LogEntry[] = [
+      {
+        id: 'c1',
+        type: 'checkin',
+        timestamp: '2026-12-08T08:00:00Z',
+        odometerKm: 329685,
+        ngvStatus: '3',
+        fuelMode: 'ngv',
+      },
+      {
+        id: 'c2',
+        type: 'checkin',
+        timestamp: '2026-12-09T08:00:00Z',
+        odometerKm: 329715,
+        ngvStatus: '3',
+        fuelMode: 'ngv',
+      },
+    ];
+
+    const m = computeDashboardMetrics(entries, DEFAULT_SETTINGS);
+    // 3 dots prior = 0.6 * 10.5 * 12 = 75.6 km; drove 30 km on 3 dots => 45.6 km remaining
+    expect(m.remainingNgvKm).toBeCloseTo(45.6, 1);
+  });
+
   it('blends 50/50 for dots 4/3/2 and 30/70 for dot 1/red when learned dot samples >= 2', () => {
     // Build 2 explicit empty-to-empty cycles (each 10 kg -> 120 km => 12 km/kg)
     // Learning '2' = 40 km (samples [38, 42]) and 'red' = 15 km (samples [14, 16])

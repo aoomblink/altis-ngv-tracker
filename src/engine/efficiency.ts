@@ -22,11 +22,27 @@ function mean(values: readonly number[]): number {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-export function computeTypicalFillKg(sortedEntries: readonly LogEntry[]): number {
+export function computeTypicalFillKg(
+  sortedEntries: readonly LogEntry[],
+  tankCapacityKg = 12,
+): number {
+  const minFullFillKg = Math.max(0, tankCapacityKg * 0.7);
   const fills: number[] = [];
+  let wasEmpty = false;
+
   for (const entry of sortedEntries) {
-    if (entry.type === 'refuel_ngv' && entry.ngvKg > 0) {
-      fills.push(entry.ngvKg);
+    if (entry.type === 'checkin' && entry.ngvStatus === 'empty') {
+      wasEmpty = true;
+    } else if (entry.type === 'refuel_ngv' && entry.ngvKg > 0) {
+      const startedFromEmpty =
+        wasEmpty || (entry.gasolineKmBeforeFill ?? 0) > 0;
+      if (
+        entry.isFullFill &&
+        (startedFromEmpty || entry.ngvKg >= minFullFillKg)
+      ) {
+        fills.push(entry.ngvKg);
+      }
+      wasEmpty = false;
     }
   }
   if (fills.length === 0) {

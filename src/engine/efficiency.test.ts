@@ -34,6 +34,32 @@ describe('computeTypicalFillKg', () => {
     // Last 5 are [10, 11, 10, 10, 11] => mean 10.4
     expect(computeTypicalFillKg(entries)).toBeCloseTo(10.4, 5);
   });
+
+  it('ignores small top-ups (< 70% of tank capacity) when estimating typical full tank kg', () => {
+    const entries: LogEntry[] = [
+      {
+        id: 'c1',
+        type: 'checkin',
+        timestamp: '2026-12-08T08:00:00Z',
+        odometerKm: 329685,
+        ngvStatus: '3',
+        fuelMode: 'ngv',
+      },
+      {
+        id: 'r1',
+        type: 'refuel_ngv',
+        timestamp: '2026-12-11T08:00:00Z',
+        odometerKm: 329739,
+        ngvKg: 5.036,
+        pricePerKg: 21.05,
+        totalCost: 106,
+        isFullFill: true,
+        ngvStatusAfter: '4',
+      },
+    ];
+    // 5.036 kg is a top-up from half-full, not a full empty-to-full tank -> keep 10.5 kg fallback
+    expect(computeTypicalFillKg(entries, DEFAULT_SETTINGS.ngvTankCapacityKg)).toBe(10.5);
+  });
 });
 
 describe('computeNgvEfficiency', () => {

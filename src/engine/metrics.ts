@@ -118,7 +118,10 @@ export function computeDashboardMetrics(
   const sortedEntries = sortEntries(entries);
   const segments = buildSegments(sortedEntries);
 
-  const typicalFillKg = computeTypicalFillKg(sortedEntries);
+  const typicalFillKg = computeTypicalFillKg(
+    sortedEntries,
+    settings.ngvTankCapacityKg,
+  );
   const effectiveNgvKmPerKg = computeNgvEfficiency(
     sortedEntries,
     segments,
@@ -186,11 +189,15 @@ export function computeDashboardMetrics(
     }
 
     if (entry.type === 'checkin') {
+      const statusChanged =
+        !hasSeenNgvEntry || entry.ngvStatus !== currentNgvStatus;
       currentNgvStatus = entry.ngvStatus;
       activeFuelMode =
         entry.ngvStatus === 'empty' ? 'gasoline' : entry.fuelMode;
       hasSeenNgvEntry = true;
-      ngvKmSinceLastStatus = 0;
+      if (statusChanged) {
+        ngvKmSinceLastStatus = 0;
+      }
 
       if (entry.ngvStatus === 'empty') {
         wasEmptyBeforeRefuel = true;
@@ -237,7 +244,10 @@ export function computeDashboardMetrics(
           prevEstimatedRemainingKg + entry.ngvKg,
         );
         if (entry.isFullFill) {
-          computedStartKg = Math.max(entry.ngvKg, computedStartKg);
+          computedStartKg = Math.min(
+            settings.ngvTankCapacityKg,
+            Math.max(typicalFillKg, entry.ngvKg, computedStartKg),
+          );
         }
         tankStartKg = computedStartKg;
       }
@@ -302,10 +312,10 @@ export function computeDashboardMetrics(
       remainingNgvKm = odoEstNgvKm;
       ngvRangeSource = 'odometer';
     } else if (hasLearnedDot) {
-      remainingNgvKm = dotEstNgvKm;
+      remainingNgvKm = Math.max(0, dotEstNgvKm - ngvKmSinceLastStatus);
       ngvRangeSource = 'led_learned';
     } else {
-      remainingNgvKm = dotEstNgvKm;
+      remainingNgvKm = Math.max(0, dotEstNgvKm - ngvKmSinceLastStatus);
       ngvRangeSource = 'led_prior';
     }
   }
